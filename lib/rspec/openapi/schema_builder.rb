@@ -100,6 +100,14 @@ class << RSpec::OpenAPI::SchemaBuilder = Object.new
     example
   end
 
+  def build_request_example_object(record)
+    summary = example_summary(record)
+    example = {}
+    example[:summary] = summary if summary
+    example[:value] = build_example(record.request_params)
+    example
+  end
+
   def example_summary(record)
     return nil unless example_summary_enabled?
     return nil if record.example_name.nil? || record.example_name.empty?
@@ -193,14 +201,45 @@ class << RSpec::OpenAPI::SchemaBuilder = Object.new
     return nil if record.request_content_type.nil?
     return nil if record.status >= 400
 
-    {
-      content: {
-        normalize_content_type(record.request_content_type) => {
-          schema: build_property(record.request_params, record: record),
-          example: (build_example(record.request_params) if example_enabled?(record)),
-        }.compact,
-      },
-    }
+    content_type = normalize_content_type(record.request_content_type)
+    schema = build_property(record.request_params, record: record)
+
+    # If examples are globally disabled, always return schema-only content.
+    return { content: { content_type => { schema: schema }.compact } } unless example_enabled?(record)
+
+    case record.example_mode
+    when :none
+      # Only schema, no examples
+      {
+        content: {
+          content_type => {
+            schema: schema,
+          }.compact,
+        },
+      }
+    when :multiple
+      # Multiple named examples
+      {
+        content: {
+          content_type => {
+            schema: schema,
+            examples: { record.example_key => build_request_example_object(record) },
+          }.compact,
+        },
+      }
+    else # :single (default)
+      # Single example + store metadata for possible merger conversion
+      {
+        content: {
+          content_type => {
+            schema: schema,
+            example: build_example(record.request_params),
+            _example_key: record.example_key,
+            _example_summary: example_summary(record),
+          }.compact,
+        },
+      }
+    end
   end
 
   def build_property(value, disposition: nil, key: nil, record: nil)

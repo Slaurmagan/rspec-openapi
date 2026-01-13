@@ -410,6 +410,25 @@ RSpec.describe 'example_mode :multiple', type: :request do
   end
 end
 
+# Test :multiple mode with POST request body - should generate named request body examples
+RSpec.describe 'example_mode :multiple with request body', type: :request do
+  describe 'POST /request_body_multiple', openapi: { example_mode: :multiple } do
+    it 'card payment' do
+      post '/request_body_multiple',
+           headers: { 'Content-Type': 'application/json' },
+           params: { type: 'card', amount: 1000, card_number: '4111111111111111' }.to_json
+      expect(response.status).to eq(201)
+    end
+
+    it 'bank transfer' do
+      post '/request_body_multiple',
+           headers: { 'Content-Type': 'application/json' },
+           params: { type: 'bank', amount: 5000, account_number: '123456789' }.to_json
+      expect(response.status).to eq(201)
+    end
+  end
+end
+
 # Test inheritance - parent sets :multiple, children inherit
 RSpec.describe 'example_mode inheritance', type: :request, openapi: { example_mode: :multiple } do
   describe 'GET /example_mode_inherit' do

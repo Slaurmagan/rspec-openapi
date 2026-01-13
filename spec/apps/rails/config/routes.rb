@@ -61,6 +61,7 @@ Rails.application.routes.draw do
     get '/example_mode_disabled_multiple' => ->(_env) { [200, { 'Content-Type' => 'application/json' }, ['{"status":"disabled_multiple"}']] }
     get '/example_mode_disabled_none' => ->(_env) { [200, { 'Content-Type' => 'application/json' }, ['{"status":"disabled_none"}']] }
     post '/tags' => ->(_env) { [201, { 'Content-Type' => 'application/json' }, ['{"created":true}']] }
+    post '/request_body_multiple' => ->(_env) { [201, { 'Content-Type' => 'application/json' }, ['{"success":true}']] }
     get '/custom_example_key' => ->(_env) { [200, { 'Content-Type' => 'application/json' }, ['{"data":"custom_key"}']] }
     get '/custom_example_name' => ->(_env) { [200, { 'Content-Type' => 'application/json' }, ['{"data":"custom_name"}']] }
     get '/example_summary_disabled' => ->(_env) { [200, { 'Content-Type' => 'application/json' }, ['{"data":"no_summary"}']] }

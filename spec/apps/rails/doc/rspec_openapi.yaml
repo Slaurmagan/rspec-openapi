@@ -1143,6 +1143,61 @@ paths:
               schema:
                 type: string
               example: A RACK FOO
+  "/request_body_multiple":
+    post:
+      summary: POST /request_body_multiple
+      tags: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                type:
+                  type: string
+                amount:
+                  type: integer
+                card_number:
+                  type: string
+                account_number:
+                  type: string
+              required:
+              - type
+              - amount
+            examples:
+              card_payment:
+                summary: card payment
+                value:
+                  type: card
+                  amount: 1000
+                  card_number: '4111111111111111'
+              bank_transfer:
+                summary: bank transfer
+                value:
+                  type: bank
+                  amount: 5000
+                  account_number: '123456789'
+      responses:
+        '201':
+          description: bank transfer
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                required:
+                - success
+              examples:
+                card_payment:
+                  summary: card payment
+                  value:
+                    success: true
+                bank_transfer:
+                  summary: bank transfer
+                  value:
+                    success: true
   "/secret_items":
     get:
       summary: index
